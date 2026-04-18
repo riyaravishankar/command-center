@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riya - Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=DM+Sans:ital,opsz,wght@0,9..40,300..600;1,9..40,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fdf8f6;
+  --bg2: #fff9f7;
+  --card: #ffffff;
+  --border: #f0e6e0;
+  --border2: #e8d8d0;
+  --rose: #e8a598;
+  --rose-deep: #c97060;
+  --rose-soft: #faeae6;
+  --rose-pale: #fdf3f0;
+  --lav: #b8a8d0;
+  --lav-deep: #8870b0;
+  --lav-soft: #f0ecf8;
+  --lav-pale: #f8f5fc;
+  --sage: #98b8a8;
+  --sage-soft: #eef4f0;
+  --text: #2a1f1a;
+  --text2: #6b5248;
+  --text3: #9e8078;
+  --text4: #c4b0a8;
+  --success: #7ab89a;
+  --warn: #d4956a;
+  --danger: #c86868;
+  --serif: 'Source Serif 4', Georgia, serif;
+  --sans: 'DM Sans', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 12px rgba(180,120,100,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(232,165,152,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 100%, rgba(184,168,208,0.12) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+.shell { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 36px 40px 80px; }
+
+/* HEADER */
+.header { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 24px; margin-bottom: 36px; padding-bottom: 28px; border-bottom: 1.5px solid var(--border); }
+.header-title { font-family: var(--serif); font-size: 42px; font-weight: 300; letter-spacing: -0.02em; line-height: 1; }
+.header-title span { font-style: italic; color: var(--rose-deep); }
+.header-sub { font-size: 13px; color: var(--text3); margin-top: 8px; font-family: var(--serif); font-style: italic; }
+.date-display { font-family: var(--mono); font-size: 11px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; }
+.opt-box { margin-top: 10px; background: var(--rose-pale); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 16px; text-align: center; }
+.opt-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); font-weight: 500; }
+.opt-days { font-family: var(--serif); font-size: 32px; font-weight: 300; color: var(--rose-deep); line-height: 1; margin: 2px 0; }
+.opt-sub { font-size: 10px; color: var(--text3); }
+
+/* METRICS */
+.metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 28px; }
+.metric-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.metric-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--rose); }
+.metric-card.lav::before { background: var(--lav); }
+.metric-card.sage::before { background: var(--sage); }
+.metric-card.warn::before { background: var(--warn); }
+.metric-card.success::before { background: var(--success); }
+.metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); font-weight: 500; margin-bottom: 6px; }
+.metric-value { font-family: var(--serif); font-size: 30px; font-weight: 300; line-height: 1; color: var(--text); }
+.metric-value .unit { font-size: 14px; color: var(--text3); font-family: var(--sans); }
+.metric-target { font-size: 11px; color: var(--text4); margin-top: 4px; }
+.metric-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+.metric-bar-fill { height: 100%; border-radius: 2px; background: var(--rose); transition: width 0.4s ease; }
+.metric-card.lav .metric-bar-fill { background: var(--lav); }
+.metric-card.sage .metric-bar-fill { background: var(--sage); }
+.metric-card.warn .metric-bar-fill { background: var(--warn); }
+.metric-card.success .metric-bar-fill { background: var(--success); }
+
+/* CARD */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 20px; }
+.card-body { padding: 16px 20px; }
+.section-label { font-family: var(--serif); font-style: italic; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text3); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* TABS */
+.tabs { display: flex; gap: 0; background: var(--bg); border-bottom: 1.5px solid var(--border); padding: 0 20px; overflow-x: auto; }
+.tab { padding: 12px 16px; font-size: 12px; font-weight: 500; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1.5px; white-space: nowrap; transition: all 0.15s; background: none; border-top: none; border-left: none; border-right: none; letter-spacing: 0.03em; font-family: var(--sans); }
+.tab:hover { color: var(--text2); }
+.tab.active { color: var(--rose-deep); border-bottom-color: var(--rose-deep); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* TASKS */
+.task-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.task-item:last-child { border-bottom: none; }
+.task-check { width: 18px; height: 18px; border: 1.5px solid var(--border2); border-radius: 50%; cursor: pointer; flex-shrink: 0; margin-top: 1px; transition: all 0.15s; display: flex; align-items: center; justify-content: center; background: white; }
+.task-check:hover { border-color: var(--rose); }
+.task-check.checked { background: var(--rose); border-color: var(--rose); }
+.task-check.checked::after { content: 'v'; color: white; font-size: 10px; font-weight: 700; }
+.task-text { flex: 1; font-size: 13px; color: var(--text); }
+.task-text.done { text-decoration: line-through; color: var(--text4); }
+.task-tag { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 500; flex-shrink: 0; }
+.tag-deep { background: var(--lav-soft); color: var(--lav-deep); }
+.tag-quick { background: var(--rose-pale); color: var(--rose-deep); }
+.tag-waiting { background: var(--sage-soft); color: #5a8870; }
+.task-time { font-size: 11px; color: var(--text4); font-family: var(--mono); flex-shrink: 0; }
+.add-task-row { display: flex; gap: 8px; margin-top: 14px; }
+.add-task-row input { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 13px; color: var(--text); font-family: var(--sans); outline: none; }
+.add-task-row input:focus { border-color: var(--rose); }
+.add-task-row input::placeholder { color: var(--text4); }
+
+/* BUTTONS */
+.btn { padding: 8px 16px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; border: none; font-family: var(--sans); }
+.btn-rose { background: var(--rose); color: white; }
+.btn-rose:hover { background: var(--rose-deep); }
+.btn-lav { background: var(--lav); color: white; }
+.btn-lav:hover { background: var(--lav-deep); }
+.btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--text2); }
+.btn-ghost:hover { background: var(--bg); }
+.btn-del { background: transparent; border: none; color: var(--text4); padding: 4px 8px; font-size: 16px; line-height: 1; cursor: pointer; }
+.btn-del:hover { color: var(--danger); }
+
+/* APPLICATIONS TABLE */
+.app-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.app-table th { text-align: left; padding: 8px 12px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); font-weight: 500; border-bottom: 1.5px solid var(--border); background: var(--bg2); }
+.app-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+.app-table tr:hover td { background: var(--rose-pale); }
+.app-table tr.hist td { opacity: 0.4; }
+.status-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.s-applied { background: var(--lav-soft); color: var(--lav-deep); }
+.s-screen { background: #fff3e0; color: #b06010; }
+.s-interview { background: var(--sage-soft); color: #3a7055; }
+.s-rejected { background: #fce8e8; color: #c05050; }
+.s-offer { background: #e8f5e9; color: #2e7d32; }
+.s-hist { background: var(--bg); color: var(--text4); }
+.ref-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--sage); margin-right: 4px; }
+.add-form { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr auto; gap: 8px; padding: 14px 20px; background: var(--bg2); border-top: 1px solid var(--border); align-items: center; }
+.add-form input, .add-form select { background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 10px; font-size: 12px; color: var(--text); font-family: var(--sans); width: 100%; outline: none; }
+.add-form input:focus, .add-form select:focus { border-color: var(--rose); }
+.export-row { display: flex; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border); background: var(--bg2); }
+
+/* NETWORKING */
+.net-item { padding: 12px 0; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+.net-item:last-child { border-bottom: none; }
+.net-name { font-weight: 500; font-size: 13px; }
+.net-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.net-fu { font-size: 11px; font-family: var(--mono); color: var(--text4); text-align: right; }
+.net-fu.overdue { color: var(--danger); font-weight: 500; }
+.net-fu.soon { color: var(--warn); }
+.net-add { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr auto; gap: 8px; margin-top: 16px; align-items: center; }
+.net-add input, .net-add select { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 10px; font-size: 12px; color: var(--text); font-family: var(--sans); outline: none; }
+.net-add input:focus, .net-add select:focus { border-color: var(--lav); }
+
+/* WEEK GRID */
+.week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.day-col { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 8px; min-height: 110px; }
+.day-col.today { background: var(--rose-pale); border-color: var(--rose); }
+.day-col.short-day { background: var(--lav-pale); border-color: var(--lav); }
+.day-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 4px; }
+.day-col.today .day-label { color: var(--rose-deep); }
+.day-date { font-family: var(--serif); font-size: 22px; font-weight: 300; line-height: 1; margin-bottom: 8px; }
+.day-task { font-size: 10px; color: var(--text2); padding: 3px 6px; background: white; border-radius: 4px; margin-bottom: 3px; border-left: 2px solid var(--rose); line-height: 1.3; }
+.day-task.lav { border-left-color: var(--lav); }
+.day-task.sage { border-left-color: var(--sage); }
+
+/* POMODORO */
+.pomo-wrap { display: flex; flex-direction: column; align-items: center; padding: 24px 20px; }
+.pomo-ring { width: 130px; height: 130px; position: relative; margin-bottom: 16px; }
+.pomo-ring svg { transform: rotate(-90deg); }
+.pomo-time { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-family: var(--mono); font-size: 24px; font-weight: 500; }
+.pomo-controls { display: flex; gap: 8px; margin-top: 4px; }
+
+/* REVIEW */
+.review-block { background: var(--lav-pale); border: 1px solid var(--lav); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 14px; }
+.review-q { font-size: 12px; font-weight: 500; color: var(--lav-deep); margin-bottom: 8px; }
+.review-block textarea { width: 100%; background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; font-size: 13px; resize: vertical; min-height: 60px; font-family: var(--sans); color: var(--text); outline: none; }
+
+/* UTILS */
+.empty { text-align: center; padding: 32px; color: var(--text4); font-style: italic; font-family: var(--serif); }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+select { outline: none; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div class="header-title">Riya's <span>Command Center</span></div>
+      <div class="header-sub">A scientist who learned to speak data - and now needs to land the job.</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="date-display" id="dateDisplay"></div>
+      <div class="opt-box">
+        <div class="opt-label">OPT EAD Starts</div>
+        <div class="opt-days" id="optDays">--</div>
+        <div class="opt-sub">days until July 13, 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="section-label">This Week's Numbers</div>
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-label">Apps Sent</div>
+      <div class="metric-value" id="m-apps">0 <span class="unit">/ 15</span></div>
+      <div class="metric-target">weekly target</div>
+      <div class="metric-bar"><div class="metric-bar-fill" id="bar-apps" style="width:0%"></div></div>
+    </div>
+    <div class="metric-card lav">
+      <div class="metric-label">Networking Msgs</div>
+      <div class="metric-value" id="m-net">0 <span class="unit">/ 5</span></div>
+      <div class="metric-target">weekly target</div>
+      <div class="metric-bar"><div class="metric-bar-fill" id="bar-net" style="width:0%"></div></div>
+    </div>
+    <div class="metric-card sage">
+      <div class="metric-label">Cold Emails</div>
+      <div class="metric-value" id="m-cold">0 <span class="unit">/ 5</span></div>
+      <div class="metric-target">weekly target</div>
+      <div class="metric-bar"><div class="metric-bar-fill" id="bar-cold" style="width:0%"></div></div>
+    </div>
+    <div class="metric-card warn">
+      <div class="metric-label">Interviews</div>
+      <div class="metric-value" id="m-int">0 <span class="unit">/ 5</span></div>
+      <div class="metric-target">goal by June 30</div>
+      <div class="metric-bar"><div class="metric-bar-fill" id="bar-int" style="width:0%"></div></div>
+    </div>
+    <div class="metric-card success">
+      <div class="metric-label">Total Apps (All Time)</div>
+      <div class="metric-value" id="m-total">65<span class="unit">+</span></div>
+      <div class="metric-target">historical + new</div>
+      <div class="metric-bar"><div class="metric-bar-fill" id="bar-total" style="width:22%"></div></div>
+    </div>
+  </div>
+
+  <!-- MAIN CARD WITH TABS -->
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('today',this)">Today</button>
+      <button class="tab" onclick="switchTab('week',this)">This Week</button>
+      <button class="tab" onclick="switchTab('apps',this)">Applications</button>
+      <button class="tab" onclick="switchTab('network',this)">Networking</button>
+      <button class="tab" onclick="switchTab('pomo',this)">Focus Timer</button>
+      <button class="tab" onclick="switchTab('review',this)">Weekly Review</button>
+    </div>
+
+    <!-- TODAY -->
+    <div id="tab-today" class="tab-content active">
+      <div class="card-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+          <div style="font-family:var(--serif);font-style:italic;font-size:13px;color:var(--text3);">Do these. Everything else can wait.</div>
+          <div style="display:flex;gap:8px;">
+            <select id="tag-sel" style="font-size:11px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:white;color:var(--text2);font-family:var(--sans);">
+              <option value="deep">Deep (60+ min)</option>
+              <option value="quick">Quick (15 min)</option>
+              <option value="waiting">Waiting on someone</option>
+            </select>
+            <select id="time-sel" style="font-size:11px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:white;color:var(--text2);font-family:var(--sans);">
+              <option value="">No time set</option>
+              <option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option>
+              <option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option>
+              <option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option>
+              <option>6:00 PM</option><option>7:00 PM</option>
+            </select>
+          </div>
+        </div>
+        <div id="task-list"></div>
+        <div class="add-task-row">
+          <input type="text" id="task-inp" placeholder="Add today's task..." onkeydown="if(event.key==='Enter')addTask()">
+          <button class="btn btn-rose" onclick="addTask()">Add</button>
+          <button class="btn btn-ghost" onclick="clearDone()">Clear done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEK VIEW -->
+    <div id="tab-week" class="tab-content">
+      <div class="card-body">
+        <div class="week-grid" id="week-grid"></div>
+        <div style="margin-top:12px;font-size:11px;color:var(--text3);display:flex;gap:16px;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--rose-pale);border:1px solid var(--rose);border-radius:2px;margin-right:4px;vertical-align:middle;"></span>Today</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--lav-pale);border:1px solid var(--lav);border-radius:2px;margin-right:4px;vertical-align:middle;"></span>Short day (1-2 hrs)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- APPLICATIONS -->
+    <div id="tab-apps" class="tab-content">
+      <div style="overflow-x:auto;">
+        <table class="app-table">
+          <thead>
+            <tr>
+              <th>Company</th><th>Role</th><th>Date Applied</th>
+              <th>Referral</th><th>Status</th><th>Follow Up By</th><th>Notes</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="app-tbody"></tbody>
+        </table>
+      </div>
+      <div class="add-form">
+        <input type="text" id="a-co" placeholder="Company">
+        <input type="text" id="a-role" placeholder="Role title">
+        <input type="date" id="a-date">
+        <input type="text" id="a-ref" placeholder="Referral (or leave blank)">
+        <select id="a-status">
+          <option value="applied">Applied</option>
+          <option value="screen">Screen scheduled</option>
+          <option value="interview">Interview</option>
+          <option value="rejected">Rejected</option>
+          <option value="offer">Offer!</option>
+        </select>
+        <button class="btn btn-rose" onclick="addApp()">Add</button>
+      </div>
+      <div class="export-row">
+        <button class="btn btn-ghost" onclick="exportCSV()">Export CSV</button>
+        <button class="btn btn-ghost" onclick="addHistorical()">Log historical batch</button>
+      </div>
+    </div>
+
+    <!-- NETWORKING -->
+    <div id="tab-network" class="tab-content">
+      <div class="card-body">
+        <div id="net-list"></div>
+        <div class="net-add">
+          <input type="text" id="n-name" placeholder="Name + company">
+          <input type="text" id="n-rel" placeholder="How you know them">
+          <select id="n-status" style="font-family:var(--sans);">
+            <option value="active">Active</option>
+            <option value="referred">Referred me</option>
+            <option value="cooldown">On cooldown</option>
+            <option value="closed">Closed</option>
+          </select>
+          <input type="date" id="n-fu" title="Follow-up date">
+          <button class="btn btn-lav" onclick="addContact()">Add</button>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:12px;font-size:12px;">
+          <button class="btn btn-ghost" onclick="S.metrics.net=Math.min(99,S.metrics.net+1);save();updateMetrics();" style="font-size:11px;">+1 Networking msg sent</button>
+          <button class="btn btn-ghost" onclick="S.metrics.cold=Math.min(99,S.metrics.cold+1);save();updateMetrics();" style="font-size:11px;">+1 Cold email sent</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- POMODORO -->
+    <div id="tab-pomo" class="tab-content">
+      <div class="pomo-wrap">
+        <div style="font-family:var(--serif);font-style:italic;color:var(--text3);margin-bottom:20px;font-size:13px;">25 min of deep work. Phone face down. One thing at a time.</div>
+        <div class="pomo-ring">
+          <svg width="130" height="130" viewBox="0 0 130 130">
+            <circle cx="65" cy="65" r="56" fill="none" stroke="var(--border)" stroke-width="8"/>
+            <circle cx="65" cy="65" r="56" fill="none" stroke="var(--rose)" stroke-width="8"
+              stroke-dasharray="351.9" id="pomo-circle" stroke-dashoffset="0" stroke-linecap="round"/>
+          </svg>
+          <div class="pomo-time" id="pomo-display">25:00</div>
+        </div>
+        <div style="color:var(--text3);font-size:12px;margin-bottom:14px;" id="pomo-status">Ready when you are.</div>
+        <div class="pomo-controls">
+          <button class="btn btn-rose" id="pomo-btn" onclick="togglePomo()">Start</button>
+          <button class="btn btn-ghost" onclick="resetPomo()">Reset</button>
+        </div>
+        <div style="margin-top:24px;display:flex;gap:20px;font-size:12px;color:var(--text3);">
+          <span>Sessions today: <strong id="pomo-count" style="color:var(--rose-deep);">0</strong></span>
+          <span>Focus time: <strong id="pomo-total" style="color:var(--rose-deep);">0 min</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEKLY REVIEW -->
+    <div id="tab-review" class="tab-content">
+      <div class="card-body">
+        <div style="font-family:var(--serif);font-style:italic;color:var(--text3);margin-bottom:18px;font-size:13px;">Every Sunday. 15 minutes. Honest only - no one else reads this.</div>
+        <div class="review-block">
+          <div class="review-q">1. What did you actually complete this week?</div>
+          <textarea id="r1" placeholder="Apps sent, messages out, things built..."></textarea>
+        </div>
+        <div class="review-block">
+          <div class="review-q">2. What blocked you or didn't happen?</div>
+          <textarea id="r2" placeholder="Be honest. What got in the way?"></textarea>
+        </div>
+        <div class="review-block">
+          <div class="review-q">3. What do you change next week?</div>
+          <textarea id="r3" placeholder="One or two concrete things. Not a whole new plan."></textarea>
+        </div>
+        <div class="review-block">
+          <div class="review-q">4. Resume A/B check - any callbacks yet?</div>
+          <textarea id="r4" placeholder="Is the healthcare angle landing? Tracking any pattern in responses?"></textarea>
+        </div>
+        <button class="btn btn-lav" onclick="saveReview()">Save this review</button>
+        <div id="review-saved" style="display:none;margin-top:10px;font-size:12px;color:var(--sage);font-style:italic;font-family:var(--serif);">Saved. See you next Sunday.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+const S = { tasks:[], apps:[], contacts:[], reviews:[], metrics:{apps:0,net:0,cold:0,int:0}, pomo:{running:false,seconds:1500,interval:null,sessions:0,totalMin:0} };
+
+function save() { try { localStorage.setItem('rcc',JSON.stringify(S)); } catch(e){} }
+function load() {
+  try {
+    const d = localStorage.getItem('rcc');
+    if (d) {
+      const p = JSON.parse(d);
+      S.tasks = p.tasks || [];
+      S.apps = p.apps || [];
+      S.contacts = p.contacts || [];
+      S.reviews = p.reviews || [];
+      S.metrics = p.metrics || {apps:0,net:0,cold:0,int:0};
+      S.pomo = { running:false, seconds:1500, interval:null, sessions:p.pomo?.sessions||0, totalMin:p.pomo?.totalMin||0 };
+    }
+  } catch(e) {}
+}
+load();
+
+// Header init
+const now = new Date();
+document.getElementById('dateDisplay').textContent = now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).toUpperCase();
+const ead = new Date('2026-07-13');
+document.getElementById('optDays').textContent = Math.ceil((ead-now)/(864e5));
+
+// Seed contacts if empty
+if (!S.contacts.length) {
+  S.contacts = [
+    {name:'Brother at Amazon', rel:'Family - referral portal used', status:'active', fu:'2026-04-22'},
+    {name:'Friend at Amazon', rel:'Friend - referral portal used', status:'active', fu:'2026-04-22'},
+    {name:'Director at IQVIA (via aunt)', rel:'Aunt connection - 1 referral used', status:'cooldown', fu:'2026-05-15'}
+  ];
+  save();
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+  if(id==='apps') renderApps();
+  if(id==='network') renderContacts();
+  if(id==='week') renderWeek();
+}
+
+// TASKS
+function renderTasks() {
+  const el = document.getElementById('task-list');
+  if (!S.tasks.length) { el.innerHTML='<div class="empty">No tasks yet. Add one above.</div>'; return; }
+  el.innerHTML = S.tasks.map((t,i)=>`
+    <div class="task-item">
+      <div class="task-check ${t.done?'checked':''}" onclick="toggleTask(${i})"></div>
+      <div class="task-text ${t.done?'done':''}">${t.text}</div>
+      ${t.time?`<div class="task-time">${t.time}</div>`:''}
+      <span class="task-tag tag-${t.tag}">${t.tag}</span>
+      <button class="btn-del" onclick="delTask(${i})">x</button>
+    </div>`).join('');
+}
+function addTask() {
+  const inp=document.getElementById('task-inp');
+  if(!inp.value.trim()) return;
+  S.tasks.push({text:inp.value.trim(),done:false,tag:document.getElementById('tag-sel').value,time:document.getElementById('time-sel').value});
+  inp.value=''; save(); renderTasks();
+}
+function toggleTask(i) { S.tasks[i].done=!S.tasks[i].done; save(); renderTasks(); }
+function delTask(i) { S.tasks.splice(i,1); save(); renderTasks(); }
+function clearDone() { S.tasks=S.tasks.filter(t=>!t.done); save(); renderTasks(); }
+
+// METRICS
+function updateMetrics() {
+  const wk = new Date(now); wk.setDate(now.getDate()-now.getDay());
+  const wkApps = S.apps.filter(a=>!a.hist && a.date && new Date(a.date)>=wk).length;
+  const intCount = S.apps.filter(a=>a.status==='interview'||a.status==='offer').length;
+  const total = S.apps.filter(a=>!a.hist).length + 65;
+  document.getElementById('m-apps').innerHTML=`${wkApps} <span class="unit">/ 15</span>`;
+  document.getElementById('m-net').innerHTML=`${S.metrics.net} <span class="unit">/ 5</span>`;
+  document.getElementById('m-cold').innerHTML=`${S.metrics.cold} <span class="unit">/ 5</span>`;
+  document.getElementById('m-int').innerHTML=`${intCount} <span class="unit">/ 5</span>`;
+  document.getElementById('m-total').innerHTML=`${total}<span class="unit">+</span>`;
+  document.getElementById('bar-apps').style.width=Math.min(100,(wkApps/15)*100)+'%';
+  document.getElementById('bar-net').style.width=Math.min(100,(S.metrics.net/5)*100)+'%';
+  document.getElementById('bar-cold').style.width=Math.min(100,(S.metrics.cold/5)*100)+'%';
+  document.getElementById('bar-int').style.width=Math.min(100,(intCount/5)*100)+'%';
+  document.getElementById('bar-total').style.width=Math.min(100,(total/150)*100)+'%';
+  save();
+}
+
+// APPS
+function renderApps() {
+  const tb=document.getElementById('app-tbody');
+  if(!S.apps.length){tb.innerHTML='<tr><td colspan="8" class="empty">No applications yet. Add below.</td></tr>';return;}
+  const sorted=[...S.apps].sort((a,b)=>(a.hist?1:0)-(b.hist?1:0)||(new Date(b.date)-new Date(a.date)));
+  tb.innerHTML=sorted.map((a,idx)=>{
+    const realIdx=S.apps.indexOf(a);
+    const fu=a.date?new Date(new Date(a.date).getTime()+10*864e5):null;
+    const od=fu&&fu<now&&a.status==='applied';
+    const sn=fu&&!od&&(fu-now)<3*864e5;
+    const sc=a.hist?'hist':a.status;
+    return `<tr class="${a.hist?'hist':''}">
+      <td><strong>${a.co}</strong></td>
+      <td>${a.role}</td>
+      <td style="font-family:var(--mono);font-size:11px;">${a.date||'-'}</td>
+      <td>${a.ref?`<span class="ref-dot"></span>${a.ref}`:'-'}</td>
+      <td><span class="status-badge s-${sc}">${a.hist?'historical':a.status}</span></td>
+      <td class="${od?'net-fu overdue':sn?'net-fu soon':''}" style="font-family:var(--mono);font-size:11px;">${fu?fu.toLocaleDateString('en-US',{month:'short',day:'numeric'}):'-'}</td>
+      <td style="font-size:12px;color:var(--text3);">${a.notes||''}</td>
+      <td><button class="btn-del" onclick="delApp(${realIdx})">x</button></td>
+    </tr>`;
+  }).join('');
+}
+function addApp() {
+  const co=document.getElementById('a-co').value.trim();
+  if(!co) return;
+  S.apps.push({co,role:document.getElementById('a-role').value.trim(),date:document.getElementById('a-date').value,ref:document.getElementById('a-ref').value.trim(),status:document.getElementById('a-status').value,notes:'',hist:false});
+  ['a-co','a-role','a-date','a-ref'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('a-status').value='applied';
+  save(); updateMetrics(); renderApps();
+}
+function delApp(i){S.apps.splice(i,1);save();updateMetrics();renderApps();}
+function addHistorical(){
+  const n=prompt('How many historical applications to log? (These will show as rejected/historical)');
+  if(!n||isNaN(n))return;
+  S.apps.push({co:`${n} pre-April applications (historical)`,role:'Various DA/BI/BA roles',date:'2025-09-01',ref:'',status:'rejected',notes:'Sent before April 18 resume rebuild. All rejected or no response.',hist:true});
+  save();updateMetrics();renderApps();
+}
+function exportCSV(){
+  const rows=[['Company','Role','Date','Referral','Status','Notes'],...S.apps.map(a=>[a.co,a.role,a.date,a.ref,a.status,a.notes])];
+  const csv=rows.map(r=>r.map(c=>`"${(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='applications_'+new Date().toISOString().split('T')[0]+'.csv';
+  a.click();
+}
+
+// NETWORKING
+function renderContacts(){
+  const el=document.getElementById('net-list');
+  if(!S.contacts.length){el.innerHTML='<div class="empty">No contacts yet.</div>';return;}
+  el.innerHTML=S.contacts.map((c,i)=>{
+    const fu=c.fu?new Date(c.fu):null;
+    const od=fu&&fu<now;
+    const sn=fu&&!od&&(fu-now)<3*864e5;
+    const sc={active:'var(--rose-pale)',referred:'var(--sage-soft)',cooldown:'var(--lav-soft)',closed:'var(--bg)'};
+    const tc={active:'var(--rose-deep)',referred:'#3a7055',cooldown:'var(--lav-deep)',closed:'var(--text4)'};
+    return `<div class="net-item">
+      <div>
+        <div class="net-name">${c.name} <span style="font-size:10px;padding:2px 8px;background:${sc[c.status]||sc.active};color:${tc[c.status]||tc.active};border-radius:20px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">${c.status}</span></div>
+        <div class="net-meta">${c.rel}</div>
+      </div>
+      <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        ${fu?`<div class="net-fu ${od?'overdue':sn?'soon':''}">${od?'OVERDUE: ':sn?'Soon: ':'Follow up: '}${fu.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>`:''}
+        <button class="btn-del" onclick="delContact(${i})">x</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function addContact(){
+  const name=document.getElementById('n-name').value.trim();
+  if(!name)return;
+  S.contacts.push({name,rel:document.getElementById('n-rel').value.trim(),status:document.getElementById('n-status').value,fu:document.getElementById('n-fu').value});
+  ['n-name','n-rel','n-fu'].forEach(id=>document.getElementById(id).value='');
+  save();renderContacts();
+}
+function delContact(i){S.contacts.splice(i,1);save();renderContacts();}
+
+// WEEK GRID
+function renderWeek(){
+  const shortDays=['2026-04-20','2026-04-25','2026-05-10','2026-05-11','2026-05-15','2026-05-19'];
+  const plan={
+    '2026-04-18':[{t:'Resume brain dump',c:''},{t:'Deploy dashboard',c:'sage'}],
+    '2026-04-19':[{t:'Resume v1 finalized',c:''},{t:'LinkedIn rewrite',c:'lav'}],
+    '2026-04-20':[{t:'Discovery system setup',c:'sage'},{t:'Open to work: ON',c:'quick'}],
+    '2026-04-21':[{t:'5 applications',c:''},{t:'Company target list',c:'lav'}],
+    '2026-04-22':[{t:'5 applications',c:''},{t:'Referral scripts sent',c:'sage'}],
+    '2026-04-23':[{t:'5 applications',c:''},{t:'Portfolio scoped',c:'lav'},{t:'3 networking msgs',c:'sage'}],
+    '2026-04-24':[{t:'5 applications',c:''},{t:'Cold email templates',c:'lav'},{t:'Portfolio started',c:'lav'}]
+  };
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const ws=new Date(now); ws.setDate(now.getDate()-now.getDay());
+  const today=now.toISOString().split('T')[0];
+  document.getElementById('week-grid').innerHTML=Array.from({length:7},(_,i)=>{
+    const d=new Date(ws); d.setDate(ws.getDate()+i);
+    const ds=d.toISOString().split('T')[0];
+    const tasks=plan[ds]||[];
+    return `<div class="day-col ${ds===today?'today':''} ${shortDays.includes(ds)?'short-day':''}">
+      <div class="day-label">${days[i]}${shortDays.includes(ds)?' *':''}</div>
+      <div class="day-date">${d.getDate()}</div>
+      ${tasks.map(t=>`<div class="day-task ${t.c}">${t.t}</div>`).join('')}
+      ${shortDays.includes(ds)?'<div style="font-size:10px;color:var(--lav-deep);margin-top:4px;">1-2 hrs only</div>':''}
+    </div>`;
+  }).join('');
+}
+
+// POMODORO
+const PSEC=1500;
+function updatePomoDisplay(){
+  const m=Math.floor(S.pomo.seconds/60),s=S.pomo.seconds%60;
+  document.getElementById('pomo-display').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const pct=(PSEC-S.pomo.seconds)/PSEC;
+  document.getElementById('pomo-circle').style.strokeDashoffset=351.9*(1-pct);
+  document.getElementById('pomo-count').textContent=S.pomo.sessions;
+  document.getElementById('pomo-total').textContent=S.pomo.totalMin+' min';
+}
+function togglePomo(){
+  if(S.pomo.running){
+    clearInterval(S.pomo.interval);S.pomo.running=false;
+    document.getElementById('pomo-btn').textContent='Resume';
+    document.getElementById('pomo-status').textContent='Paused.';
+  } else {
+    S.pomo.running=true;
+    document.getElementById('pomo-btn').textContent='Pause';
+    document.getElementById('pomo-status').textContent='Focusing. You got this.';
+    S.pomo.interval=setInterval(()=>{
+      S.pomo.seconds--;updatePomoDisplay();
+      if(S.pomo.seconds<=0){
+        clearInterval(S.pomo.interval);S.pomo.running=false;
+        S.pomo.sessions++;S.pomo.totalMin+=25;S.pomo.seconds=PSEC;
+        document.getElementById('pomo-btn').textContent='Start';
+        document.getElementById('pomo-status').textContent='Done! Take a 5-min break.';
+        save();updatePomoDisplay();
+        if(Notification.permission==='granted')new Notification('Session complete - take a break!');
+      }
+    },1000);
+  }
+}
+function resetPomo(){
+  clearInterval(S.pomo.interval);S.pomo.running=false;S.pomo.seconds=PSEC;
+  document.getElementById('pomo-btn').textContent='Start';
+  document.getElementById('pomo-status').textContent='Ready when you are.';
+  updatePomoDisplay();
+}
+if(Notification.permission==='default')Notification.requestPermission();
+
+// REVIEW
+function saveReview(){
+  S.reviews.push({date:now.toISOString().split('T')[0],q1:document.getElementById('r1').value,q2:document.getElementById('r2').value,q3:document.getElementById('r3').value,q4:document.getElementById('r4').value});
+  save();
+  const el=document.getElementById('review-saved');el.style.display='block';
+  setTimeout(()=>el.style.display='none',3000);
+}
+
+// INIT
+renderTasks();updateMetrics();renderWeek();updatePomoDisplay();
+</script>
+</body>
+</html>
